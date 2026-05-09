@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>QuantumCalc | Calculadora Profissional</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+:root {
+    --glass-bg: rgba(20, 25, 45, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --primary: #6366f1;
+    --primary-glow: #818cf8;
+    --secondary: #ec4899;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.7);
+    --button-bg: rgba(30, 35, 55, 0.7);
+    --button-hover: rgba(50, 55, 80, 0.9);
+    --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.3);
+    --shadow-glow: 0 0 15px rgba(99, 102, 241, 0.4);
+}
+
+body.light {
+    --glass-bg: rgba(255, 255, 255, 0.75);
+    --glass-border: rgba(0, 0, 0, 0.1);
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --button-bg: rgba(255, 255, 255, 0.65);
+    --button-hover: rgba(240, 240, 255, 0.9);
+    --primary: #4f46e5;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 25%, #2e1065 50%, #4c1d95 75%, #5b21b6 100%);
+    background-size: 400% 400%;
+    animation: auroraFlow 12s ease infinite;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+@keyframes auroraFlow {
+    0% { background-position: 0% 0%; }
+    25% { background-position: 50% 100%; }
+    50% { background-position: 100% 50%; }
+    75% { background-position: 50% 0%; }
+    100% { background-position: 0% 0%; }
+}
+
+/* Partículas animadas de fundo */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Partículas flutuantes */
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="30" cy="50" r="2" fill="rgba(255,255,255,0.3)"/><circle cx="150" cy="80" r="1.5" fill="rgba(255,255,255,0.2)"/><circle cx="80" cy="150" r="2.5" fill="rgba(255,255,255,0.25)"/><circle cx="170" cy="30" r="1" fill="rgba(255,255,255,0.3)"/><circle cx="10" cy="120" r="1.8" fill="rgba(255,255,255,0.2)"/></svg>');
+    background-repeat: repeat;
+    background-size: 200px;
+    opacity: 0.4;
+    animation: floatParticles 40s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes floatParticles {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.app {
+    width: 420px;
+    max-width: 100%;
+    backdrop-filter: blur(20px) saturate(180%);
+    background: var(--glass-bg);
+    border-radius: 48px;
+    padding: 24px;
+    box-shadow: var(--shadow-lg), var(--shadow-glow);
+    border: 1px solid var(--glass-border);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 1;
+}
+
+.app:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 50px rgba(0, 0, 0, 0.4), 0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+/* Header com relógio e indicadores */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+    padding: 0 8px;
+}
+
+.clock {
+    font-size: 32px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #fff, var(--primary-glow));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(99,102,241,0.3);
+}
+
+.indicator {
+    background: rgba(0,0,0,0.3);
+    padding: 6px 12px;
+    border-radius: 40px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    backdrop-filter: blur(4px);
+}
+
+/* Display Principal */
+.display {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: right;
+    transition: all 0.2s;
+}
+
+.main-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    font-size: 36px;
+    font-weight: 500;
+    text-align: right;
+    color: var(--text-primary);
+    outline: none;
+    letter-spacing: 1px;
+}
+
+.preview-result {
+    font-size: 18px;
+    color: var(--text-secondary);
+    text-align: right;
+    min-height: 28px;
+    margin-top: 8px;
+    font-family: 'Inter', monospace;
+    letter-spacing: 0.5px;
+    border-top: 1px dashed var(--glass-border);
+    padding-top: 8px;
+    opacity: 0.8;
+}
+
+/* Grade de botões */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+button {
+    aspect-ratio: 1 / 1;
+    border: none;
+    border-radius: 24px;
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--button-bg);
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+    transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+button:hover {
+    transform: scale(1.02) translateY(-2px);
+    background: var(--button-hover);
+    border-color: rgba(255,255,255,0.3);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* Botões especiais */
+.equal {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    box-shadow: 0 4px 15px rgba(99,102,241,0.4);
+}
+
+.equal:hover {
+    background: linear-gradient(135deg, var(--primary-glow), var(--secondary));
+    box-shadow: 0 6px 20px rgba(99,102,241,0.6);
+}
+
+.clear {
+    background: rgba(239, 68, 68, 0.7);
+    color: white;
+}
+
+.clear:hover {
+    background: var(--danger);
+}
+
+.operator {
+    background: var(--primary);
+    color: white;
+}
+
+.func {
+    background: rgba(245, 158, 11, 0.6);
+    color: white;
+    font-size: 16px;
+}
+
+/* Painel de controle */
+.control-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.control-btn {
+    flex: 1;
+    aspect-ratio: auto;
+    padding: 10px;
+    border-radius: 40px;
+    background: var(--button-bg);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+/* Histórico */
+.history {
+    margin-top: 16px;
+    max-height: 110px;
+    overflow-y: auto;
+    font-size: 13px;
+    padding: 12px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+    scrollbar-width: thin;
+}
+
+.history::-webkit-scrollbar {
+    width: 4px;
+}
+
+.history::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+}
+
+.history::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 10px;
+}
+
+.history p {
+    color: var(--text-secondary);
+    font-family: 'Monaco', monospace;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    word-break: break-word;
+}
+
+.history p:last-child {
+    border-bottom: none;
+}
+
+.history-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+/* Animações de feedback */
+@keyframes glowPulse {
+    0% { text-shadow: 0 0 0px var(--primary); }
+    100% { text-shadow: 0 0 12px var(--primary); }
+}
+
+.preview-active {
+    animation: glowPulse 0.3s ease;
+}
+
+/* Responsividade */
+@media (max-width: 480px) {
+    .app {
+        padding: 18px;
+        border-radius: 36px;
+    }
+    button {
+        font-size: 18px;
+        border-radius: 20px;
+    }
+    .main-input {
+        font-size: 28px;
+    }
+    .clock {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="indicator" id="modeIndicator">STANDARD</div>
+    </div>
+
+    <div class="display">
+        <input type="text" id="mainDisplay" class="main-input" value="0" readonly>
+        <div class="preview-result" id="previewResult">⟡ resultado em tempo real</div>
+    </div>
+
+    <div class="grid" id="buttonsGrid"></div>
+
+    <div class="control-bar">
+        <button class="control-btn" id="themeBtn">✨ Tema</button>
+        <button class="control-btn" id="sciBtn">🔬 Científico</button>
+        <button class="control-btn" id="clearHistoryBtn">🗑️ Limpar</button>
+    </div>
+
+    <div class="history">
+        <div class="history-label">📜 Histórico de cálculos</div>
+        <div id="historyList">─  Nenhum cálculo recente  ─</div>
+    </div>
+</div>
+
+<script>
+// DOM Elements
+const mainDisplay = document.getElementById('mainDisplay');
+const previewDiv = document.getElementById('previewResult');
+const buttonsGrid = document.getElementById('buttonsGrid');
+const historyListDiv = document.getElementById('historyList');
+const modeIndicator = document.getElementById('modeIndicator');
+const themeBtn = document.getElementById('themeBtn');
+const sciBtn = document.getElementById('sciBtn');
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+// State
+let scientificMode = false;
+let currentExpression = '';
+let calculationHistory = []; // Armazena strings como "2 + 3 = 5"
+let lastResult = null;
+
+// ========== CONFIGURAÇÃO DOS BOTÕES ==========
+const basicOps = [
+    { label: '7', type: 'num' }, { label: '8', type: 'num' }, { label: '9', type: 'num' }, { label: '÷', type: 'op', value: '/' },
+    { label: '4', type: 'num' }, { label: '5', type: 'num' }, { label: '6', type: 'num' }, { label: '×', type: 'op', value: '*' },
+    { label: '1', type: 'num' }, { label: '2', type: 'num' }, { label: '3', type: 'num' }, { label: '−', type: 'op', value: '-' },
+    { label: 'C', type: 'clear' }, { label: '0', type: 'num' }, { label: '=', type: 'equal' }, { label: '+', type: 'op', value: '+' }
+];
+
+const scientificOps = [
+    { label: 'sin', type: 'func', value: 'sin(' },
+    { label: 'cos', type: 'func', value: 'cos(' },
+    { label: 'tan', type: 'func', value: 'tan(' },
+    { label: '√', type: 'func', value: 'sqrt(' },
+    { label: 'log', type: 'func', value: 'log(' },
+    { label: 'π', type: 'const', value: 'π' },
+    { label: '^', type: 'op', value: '^' },
+    { label: '(', type: 'paren', value: '(' },
+    { label: ')', type: 'paren', value: ')' },
+    { label: 'e', type: 'const', value: 'e' }
+];
+
+// Renderizar botões dinamicamente
+function renderButtons() {
+    buttonsGrid.innerHTML = '';
+    let buttonsList = [];
+    
+    if (scientificMode) {
+        // Adicionar botões científicos primeiro para layout diferenciado
+        buttonsList = [...scientificOps, ...basicOps];
+    } else {
+        buttonsList = [...basicOps];
+    }
+    
+    buttonsList.forEach(btn => {
+        const button = document.createElement('button');
+        let displayLabel = btn.label;
+        
+        // Tratamento especial para símbolos visuais
+        if (btn.label === '÷') displayLabel = '÷';
+        if (btn.label === '×') displayLabel = '×';
+        if (btn.label === '−') displayLabel = '−';
+        
+        button.textContent = displayLabel;
+        
+        // Estilização condicional
+        if (btn.type === 'op' || btn.label === '+' || btn.label === '-' || btn.label === '×' || btn.label === '÷' || btn.value === '^') {
+            button.classList.add('operator');
+        } else if (btn.type === 'func' || btn.type === 'const') {
+            button.classList.add('func');
+        } else if (btn.type === 'clear' || btn.label === 'C') {
+            button.classList.add('clear');
+        } else if (btn.type === 'equal' || btn.label === '=') {
+            button.classList.add('equal');
+        }
+        
+        button.onclick = () => handleButtonClick(btn);
+        buttonsGrid.appendChild(button);
+    });
+    
+    // Atualizar indicador
+    modeIndicator.textContent = scientificMode ? '🔬 CIENTÍFICO' : '📱 PADRÃO';
+}
+
+// Função principal para processar entrada
+function handleButtonClick(btn) {
+    // Limpar (C)
+    if (btn.type === 'clear' || btn.label === 'C') {
+        currentExpression = '';
+        mainDisplay.value = '0';
+        updatePreview('');
+        return;
+    }
+    
+    // Igual (=)
+    if (btn.type === 'equal' || btn.label === '=') {
+        if (currentExpression.trim() === '') return;
+        calculateAndStore();
+        return;
+    }
+    
+    // Para números, operadores, funções, parênteses, constantes
+    let appendValue = '';
+    
+    if (btn.type === 'num') {
+        appendValue = btn.label;
+    } else if (btn.type === 'op') {
+        appendValue = btn.value;
+    } else if (btn.type === 'func') {
+        appendValue = btn.value;
+    } else if (btn.type === 'const') {
+        if (btn.value === 'π') appendValue = 'π';
+        if (btn.value === 'e') appendValue = 'e';
+    } else if (btn.type === 'paren') {
+        appendValue = btn.value;
+    }
+    
+    if (appendValue !== '') {
+        // Evitar múltiplos zeros à esquerda
+        if (currentExpression === '0' && /[0-9]/.test(appendValue) && appendValue !== '.') {
+            currentExpression = appendValue;
+        } else {
+            currentExpression += appendValue;
+        }
+        mainDisplay.value = currentExpression || '0';
+        
+        // Preview em tempo real (antes de clicar em igual)
+        evaluatePreview(currentExpression);
+    }
+}
+
+// Função para cálculo de preview (não afeta histórico, apenas mostra resultado)
+function evaluatePreview(expr) {
+    if (!expr || expr.trim() === '') {
+        updatePreview('');
+        return;
+    }
+    
+    try {
+        // Pré-processamento da expressão
+        let processedExpr = preprocessExpression(expr);
+        // Cálculo seguro com eval (ambiente controlado apenas para expressões matemáticas)
+        // eslint-disable-next-line no-eval
+        let result = eval(processedExpr);
+        
+        // Validação do resultado
+        if (result === undefined || result === null || isNaN(result) || !isFinite(result)) {
+            updatePreview('⚠️ indefinido');
+        } else {
+            // Arredondar para evitar decimais excessivos
+            let formatted = typeof result === 'number' ? parseFloat(result.toFixed(10)) : result;
+            updatePreview(`= ${formatted}`);
+        }
+    } catch (error) {
+        updatePreview('⟡ expressão inválida');
+    }
+}
+
+// Processar constantes e funções para avaliação
+function preprocessExpression(expr) {
+    let processed = expr;
+    
+    // Substituir π e e
+    processed = processed.replace(/π/g, Math.PI.toString());
+    processed = processed.replace(/e(?![a-z])/g, Math.E.toString());
+    
+    // Substituir funções trigonométricas e matemáticas
+    processed = processed.replace(/sqrt\(/g, 'Math.sqrt(');
+    processed = processed.replace(/sin\(/g, 'Math.sin(');
+    processed = processed.replace(/cos\(/g, 'Math.cos(');
+    processed = processed.replace(/tan\(/g, 'Math.tan(');
+    processed = processed.replace(/log\(/g, 'Math.log10('); // log base 10 para intuitivo
+    processed = processed.replace(/ln\(/g, 'Math.log(');
+    
+    // Potência
+    processed = processed.replace(/\^/g, '**');
+    
+    // Corrigir multiplicação implícita (ex: 2π → 2*π)
+    processed = processed.replace(/(\d)([\(a-z])/gi, '$1*$2');
+    processed = processed.replace(/([\)])(\d)/g, '$1*$2');
+    
+    return processed;
+}
+
+// Calcular e salvar no histórico (ação do botão igual)
+function calculateAndStore() {
+    if (!currentExpression || currentExpression.trim() === '') return;
+    
+    try {
+        let processedForResult = preprocessExpression(currentExpression);
+        // eslint-disable-next-line no-eval
+        let result = eval(processedForResult);
+        
+        if (result === undefined || isNaN(result) || !isFinite(result)) {
+            mainDisplay.value = 'ERRO';
+            updatePreview('⚠️ operação inválida');
+            setTimeout(() => {
+                if (mainDisplay.value === 'ERRO') mainDisplay.value = currentExpression || '0';
+            }, 1500);
+            return;
+        }
+        
+        // Formatar resultado (evitar notação científica exagerada)
+        let finalResult;
+        if (Math.abs(result) > 1e12 || (Math.abs(result) < 1e-6 && result !== 0)) {
+            finalResult = result.toExponential(8);
+        } else {
+            finalResult = parseFloat(result.toFixed(10)).toString();
+        }
+        
+        // Registrar no histórico
+        const historyEntry = `${currentExpression} = ${finalResult}`;
+        calculationHistory.unshift(historyEntry);
+        
+        // Manter apenas últimos 10 registros
+        if (calculationHistory.length > 10) calculationHistory.pop();
+        
+        updateHistoryUI();
+        
+        // Atualizar display e preparar para próximo cálculo (opcional: usar resultado)
+        currentExpression = finalResult.toString();
+        mainDisplay.value = currentExpression;
+        updatePreview(`= ${finalResult}`);
+        
+        // Animação temporária no preview
+        const previewEl = document.getElementById('previewResult');
+        previewEl.classList.add('preview-active');
+        setTimeout(() => previewEl.classList.remove('preview-active'), 300);
+        
+    } catch (error) {
+        mainDisplay.value = 'SINTAXE INVÁLIDA';
+        updatePreview('⟡ verifique a expressão');
+        setTimeout(() => {
+            if (mainDisplay.value === 'SINTAXE INVÁLIDA') mainDisplay.value = currentExpression || '0';
+        }, 1500);
+    }
+}
+
+// Atualizar preview visual
+function updatePreview(text) {
+    if (text === '') {
+        previewDiv.textContent = '⟡ resultado em tempo real';
+        previewDiv.style.opacity = '0.7';
+    } else {
+        previewDiv.textContent = text;
+        previewDiv.style.opacity = '1';
+    }
+}
+
+// Atualizar UI do histórico
+function updateHistoryUI() {
+    if (calculationHistory.length === 0) {
+        historyListDiv.innerHTML = '─  Nenhum cálculo recente  ─';
+        return;
+    }
+    
+    historyListDiv.innerHTML = calculationHistory.map(entry => {
+        // Destacar visualmente
+        return `<p>📌 ${escapeHtml(entry)}</p>`;
+    }).join('');
+}
+
+// Prevenir XSS simples
+function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
+}
+
+// Alternar temas com animação suave
+function toggleTheme() {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    localStorage.setItem('quantumTheme', isLight ? 'light' : 'dark');
+    
+    // Feedback tátil visual no botão
+    themeBtn.style.transform = 'scale(0.95)';
+    setTimeout(() => { if(themeBtn) themeBtn.style.transform = ''; }, 150);
+}
+
+// Alternar modo científico
+function toggleScientific() {
+    scientificMode = !scientificMode;
+    renderButtons();
+    // Pequena animação para indicar mudança
+    sciBtn.style.transform = 'scale(0.95)';
+    setTimeout(() => { if(sciBtn) sciBtn.style.transform = ''; }, 150);
+    
+    // Salvar preferência
+    localStorage.setItem('quantumScientific', scientificMode ? 'true' : 'false');
+    
+    // feedback
+    const modeMsg = scientificMode ? 'Modo científico ativado' : 'Modo padrão ativado';
+    previewDiv.textContent = `✨ ${modeMsg}`;
+    setTimeout(() => {
+        if (!currentExpression) updatePreview('');
+        else evaluatePreview(currentExpression);
+    }, 1200);
+}
+
+// Limpar histórico
+function clearHistory() {
+    calculationHistory = [];
+    updateHistoryUI();
+    previewDiv.textContent = '🗑️ Histórico limpo';
+    setTimeout(() => {
+        if (!currentExpression) updatePreview('');
+        else evaluatePreview(currentExpression);
+    }, 1000);
+}
+
+// Relógio digital animado
+function updateClock() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('pt-BR', { hour12: false });
+    document.getElementById('clock').textContent = timeStr;
+}
+
+// Carregar preferências salvas
+function loadPreferences() {
+    const savedTheme = localStorage.getItem('quantumTheme');
+    if (savedTheme === 'light') {
+        document.body.classList.add('light');
+    }
+    
+    const savedSci = localStorage.getItem('quantumScientific');
+    if (savedSci === 'true') {
+        scientificMode = true;
+    }
+    renderButtons();
+}
+
+// Inicialização e eventos
+function init() {
+    loadPreferences();
+    updateClock();
+    setInterval(updateClock, 1000);
+    
+    // Event listeners
+    themeBtn.addEventListener('click', toggleTheme);
+    sciBtn.addEventListener('click', toggleScientific);
+    clearHistoryBtn.addEventListener('click', clearHistory);
+    
+    // Evento de teclado (opcional profissional)
+    document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        // Números e operadores básicos
+        if (/[0-9\+\-\*\/\(\)\.]/.test(key)) {
+            e.preventDefault();
+            if (key === '/') handleButtonClick({ type: 'op', value: '/' });
+            else if (key === '*') handleButtonClick({ type: 'op', value: '*' });
+            else if (key === '-') handleButtonClick({ type: 'op', value: '-' });
+            else if (key === '+') handleButtonClick({ type: 'op', value: '+' });
+            else handleButtonClick({ type: 'num', label: key });
+        } else if (key === 'Enter') {
+            e.preventDefault();
+            calculateAndStore();
+        } else if (key === 'Escape' || key === 'Delete') {
+            e.preventDefault();
+            handleButtonClick({ type: 'clear' });
+        }
+    });
+    
+    // Preview inicial vazio
+    mainDisplay.value = '0';
+    updatePreview('');
+}
+
+// Iniciar aplicação
+init();
+</script>
+</body>
+</html>
